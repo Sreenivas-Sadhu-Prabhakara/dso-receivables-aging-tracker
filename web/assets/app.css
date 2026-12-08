@@ -1,0 +1,147 @@
+/* DSO & Receivables Aging Tracker — only the components the shared kit does not
+   carry: the status chips, the counts strip, the aging bar and the movement
+   arrows. Everything is built from the kit's own tokens, so light and dark both
+   work without a second set of colours. */
+
+.tabs { margin: 18px 0; }
+.panel { margin-bottom: 22px; }
+.panel h3.sub { margin: 26px 0 6px; font-size: .98rem; }
+.panel > p.hint, .panel p.hint { font-size: .85rem; color: var(--ink-3); max-width: 72ch; margin: 0 0 12px; }
+
+.flash { font-size: .88rem; border-radius: 8px; padding: 10px 14px; margin: 0 0 16px;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2); }
+.flash[data-level="bad"] { border-left: 3px solid var(--bad); color: var(--bad); }
+.flash[data-level="ok"] { border-left: 3px solid var(--ok); color: var(--ok); }
+
+.empty { font-size: .9rem; color: var(--ink-3); }
+
+.btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+.btn:disabled:hover { filter: none; }
+
+/* the as-of line above the tabs */
+.asofline { display: grid; grid-template-columns: 1fr 190px; gap: 14px; align-items: end; margin: 22px 0 0; }
+.asofline .field { margin: 0; }
+.asofline .btn { width: 100%; }
+
+.row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+
+/* the headline DSO panel */
+.result-primary .pieces { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px 18px; margin: 14px 0 0; }
+.result-primary .pieces div { min-width: 0; }
+.result-primary .pieces dt { font-size: .7rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: .04em; }
+.result-primary .pieces dd { margin: 1px 0 0; font-size: 1rem; font-weight: 700;
+  font-variant-numeric: tabular-nums; }
+.result-primary.flat { background: var(--surface-2); border-color: var(--line-2); }
+.result-primary.flat .v { color: var(--ink-2); font-size: 1.2rem; }
+
+/* counts strip */
+.counts { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0; }
+.counts .c { flex: 1 1 128px; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--surface-2); padding: 10px 12px; }
+.counts .c .n { font-size: 1.3rem; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.counts .c .l { font-size: .72rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: .04em; }
+.counts .c .s { font-size: .76rem; color: var(--ink-3); }
+.counts .c.red { border-left: 3px solid var(--bad); }
+.counts .c.red .n { color: var(--bad); }
+.counts .c.amber { border-left: 3px solid var(--warn); }
+.counts .c.amber .n { color: var(--warn); }
+.counts .c.green { border-left: 3px solid var(--ok); }
+.counts .c.green .n { color: var(--ok); }
+.counts .c.grey { border-left: 3px solid var(--line-2); }
+
+/* status chip */
+.chip { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono);
+  font-size: .72rem; padding: 3px 8px; border-radius: 6px; white-space: nowrap;
+  border: 1px solid var(--line-2); background: var(--surface-2); color: var(--ink-2); }
+.chip::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--ink-3); }
+.chip.red { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 40%, var(--line)); }
+.chip.red::before { background: var(--bad); }
+.chip.amber { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, var(--line)); }
+.chip.amber::before { background: var(--warn); }
+.chip.green { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, var(--line)); }
+.chip.green::before { background: var(--ok); }
+
+/* tables */
+.tablewrap { overflow-x: auto; }
+table.board { min-width: 760px; }
+table.board td.mono { font-family: var(--mono); font-size: .8rem; }
+table.board td .sub2 { display: block; font-size: .76rem; color: var(--ink-3); }
+table.board tr.gone td { background: color-mix(in srgb, var(--bad) 7%, transparent); }
+table.board td.acts { white-space: nowrap; }
+table.board button { font: inherit; font-size: .76rem; cursor: pointer; padding: 4px 9px; border-radius: 7px;
+  border: 1px solid var(--line-2); background: var(--surface); color: var(--ink-2); }
+table.board button:hover { color: var(--ink); border-color: var(--ink-3); }
+table.board button.danger:hover { color: var(--bad); border-color: var(--bad); }
+table.board tr.group td { background: var(--surface-2); font-weight: 700; }
+
+/* the share bar inside a table cell. The fill is a class, not an inline style,
+   so the page carries no style attribute at all and its strict policy stays
+   strict. Five per cent steps are plenty across 54 pixels. */
+.sharebar { display: flex; align-items: center; gap: 8px; }
+.sharebar .bar { width: 54px; height: 6px; border-radius: 3px; background: var(--surface-2);
+  border: 1px solid var(--line); overflow: hidden; flex: none; }
+.sharebar .bar i { display: block; height: 100%; background: var(--tool); }
+.sharebar .bar i.red { background: var(--bad); }
+.sharebar .bar i.w0 { width: 0; }
+.sharebar .bar i.w5 { width: 5%; }
+.sharebar .bar i.w10 { width: 10%; }
+.sharebar .bar i.w15 { width: 15%; }
+.sharebar .bar i.w20 { width: 20%; }
+.sharebar .bar i.w25 { width: 25%; }
+.sharebar .bar i.w30 { width: 30%; }
+.sharebar .bar i.w35 { width: 35%; }
+.sharebar .bar i.w40 { width: 40%; }
+.sharebar .bar i.w45 { width: 45%; }
+.sharebar .bar i.w50 { width: 50%; }
+.sharebar .bar i.w55 { width: 55%; }
+.sharebar .bar i.w60 { width: 60%; }
+.sharebar .bar i.w65 { width: 65%; }
+.sharebar .bar i.w70 { width: 70%; }
+.sharebar .bar i.w75 { width: 75%; }
+.sharebar .bar i.w80 { width: 80%; }
+.sharebar .bar i.w85 { width: 85%; }
+.sharebar .bar i.w90 { width: 90%; }
+.sharebar .bar i.w95 { width: 95%; }
+.sharebar .bar i.w100 { width: 100%; }
+
+/* movement: better, worse or flat */
+.move { border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface-2);
+  padding: 15px 17px; margin: 4px 0 18px; border-left: 3px solid var(--line-2); }
+.move.worse { border-left-color: var(--bad); }
+.move.better { border-left-color: var(--ok); }
+.move .k { font-size: .76rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: .05em; }
+.move .v { font-size: 1.15rem; font-weight: 800; letter-spacing: -.02em; margin: 2px 0 4px; }
+.move.worse .v { color: var(--bad); }
+.move.better .v { color: var(--ok); }
+.move ul { list-style: none; padding: 0; margin: 8px 0 0; }
+.move li { font-size: .88rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.move li .up { color: var(--bad); font-weight: 700; }
+.move li .down { color: var(--ok); font-weight: 700; }
+
+.conc { font-size: .88rem; color: var(--ink-2); border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--surface-2); padding: 13px 15px; margin: 16px 0 0; border-left: 3px solid var(--tool); }
+.conc strong { color: var(--ink); }
+
+#import-report .warn-list { margin: 10px 0 0; padding-left: 20px; max-height: 260px; overflow-y: auto; }
+#import-report .warn-list li { font-size: .83rem; color: var(--warn); margin: 3px 0; }
+
+#data-file { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 28ch; }
+#data-file-full { overflow-wrap: anywhere; white-space: pre-wrap; }
+
+@media (max-width: 620px) {
+  /* Two date inputs side by side are unreadable at phone width, and a date
+     input will not shrink below its own controls. */
+  .row2, .row3, .asofline { grid-template-columns: 1fr; }
+  .counts .c { flex-basis: calc(50% - 5px); }
+  #data-file { display: none; }
+  .brand .tag { display: none; }
+}
+
+@media print {
+  .tabs, .flash, .asofline, .btnrow { display: none; }
+  .panel { border: none; padding: 0; margin: 0; }
+  .hero .lede, .hero .who { display: none; }
+  .panel p.hint, .panel p.note { display: none; }
+  table.board { min-width: 0; font-size: .78rem; }
+}

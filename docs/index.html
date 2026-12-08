@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>DSO &amp; Receivables Aging Tracker · Open MSME</title>
+<meta name="description" content="A free, single-binary tool for small businesses in India and the Philippines: import your invoices and it works out days sales outstanding, ages every unpaid balance into buckets, ranks the customers holding most of the overdue money, shows the trend, and exports the overdue list for collections. Runs on your own machine, exact paise and centavos, no network access.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Receivables &amp; DSO <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Finance &amp; working capital · India and the Philippines</p>
+    <h1>Which customers are strangling your cash</h1>
+    <p class="lede">A profitable small business goes under because the money is sitting with its customers. The aging report that would show it lives in a spreadsheet pivot that breaks every time somebody adds a column. This is that report as a tool: import your invoices, and it works out days sales outstanding, ages every unpaid balance, ranks the customers holding most of the overdue money, tells you whether it is getting better or worse, and hands you the call list as a spreadsheet.</p>
+    <div class="who">
+      <span class="pill">Owner-operators and bookkeepers</span>
+      <span class="pill reg">Exact paise and centavos — no floating-point money</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <p>You put in your sales invoices — number, customer, the date you raised it, the date it is due, the amount, and what has been received against it. Everything else follows from that.</p>
+
+    <p><strong>Days sales outstanding, both ways.</strong> The headline figure is how many days of sales are sitting unpaid with your customers. The tool shows it by the <em>simple ratio</em> — what you are owed, divided by what you invoiced in the window, times the days in the window — and by <em>count-back</em>, which walks backwards month by month taking each month's sales off the balance until it runs out. The two disagree when a month was unusually busy or unusually quiet, and that disagreement is itself worth seeing. Every piece of both sums is on the page so you can check them by hand.</p>
+
+    <p><strong>It splits DSO into the part you chose and the part you did not.</strong> If you give thirty days' credit, thirty-odd days of DSO is your own decision, not a problem. The tool works out the <em>best possible</em> DSO — the figure you would see if every customer paid exactly on the due date — and reports the difference as the days added by late payment. That is the number that should make somebody pick up the phone.</p>
+
+    <p><strong>It ages every balance.</strong> Not yet due, 1–30, 31–60, 61–90, over 90 — or whatever bands you set. An invoice is payable through the whole of its due date, so the due date itself counts as nought days overdue and sits in <em>not yet due</em>; the day after, it is one day late.</p>
+
+    <p><strong>It names the customers.</strong> Ranked by overdue amount, with each one's share of the total overdue and a running total down the list, so you can see how few customers hold most of it. Two further columns say more than the balance does: <em>weighted age</em>, the average age of that customer's overdue money with each balance weighted by its size, so one small old bill does not outrank a large recent one; and <em>pays in</em>, the habit — over their invoices already settled, how many days after the due date the money actually arrived. A customer who always pays eighteen days late is a different problem from one who has never paid at all.</p>
+
+    <p><strong>It shows the trend.</strong> The book as it stood at each of the last month-ends, worked from the same invoices and the same payment dates. Outstanding, overdue, the overdue share and DSO, with the movement from the first point to the last stated in plain words: customers are taking so many days longer, or so many days less.</p>
+
+    <p><strong>It exports the call list.</strong> One click gives you a CSV of every overdue invoice, grouped by customer in worst-offender order with each customer's oldest invoice first — the order to work the phone in, with the contact, the days late, the band and the balance. That file is the point of the whole tool.</p>
+
+    <h2>Who it's for</h2>
+    <p>Owner-operators and bookkeepers at small businesses in <strong>India</strong> and the <strong>Philippines</strong> that sell on credit: traders, distributors, job-work and machining shops, printers, contractors, agencies, wholesalers, anyone whose customers pay thirty, sixty or ninety days after delivery and sometimes a great deal later than that.</p>
+    <p>It suits the business whose accounting software either does not produce an aging report or produces one nobody can read, and whose current answer is a spreadsheet somebody rebuilds by hand every month.</p>
+
+    <h2>A worked example</h2>
+    <p>Four invoices for one small trader, read on <strong>30 June 2026</strong>, with the default conventions: 30/60/90 buckets and a 90-day DSO window.</p>
+    <pre>Invoice  Customer        Raised       Due          Amount        Received
+A-101    Ravi Traders    2026-04-10   2026-05-10    200,000.00    —
+A-102    Ravi Traders    2026-05-20   2026-06-19    100,000.00    —
+A-103    Ravi Traders    2026-06-15   2026-07-15    300,000.00    —
+B-201    Meera Supplies  2026-04-05   2026-05-05    200,000.00    200,000.00 on 2026-05-20</pre>
+
+    <p>On 30 June the tool reports:</p>
+    <pre>Outstanding        600,000.00      3 open invoices
+  Not yet due      300,000.00      50.00%   A-103, due 15 July
+  1-30 days        100,000.00      16.67%   A-102, 11 days late
+  31-60 days       200,000.00      33.33%   A-101, 51 days late
+Overdue            300,000.00      50.00% of the book, oldest 51 days
+
+DSO window         90 days, 2026-04-02 to 2026-06-30
+Invoiced in it     800,000.00      over 4 invoices
+DSO                67.5 days       600,000 / 800,000 x 90
+Best possible      33.8 days       if everyone paid on the due date
+Added by lateness  33.7 days
+By count-back      76.0 days       30 days of June + 31 of May + 15 of April
+
+Ravi Traders       300,000.00 overdue, 100.0% of it, weighted age 37.7 days</pre>
+
+    <p>Three things in that are worth drawing out. The <strong>count-back figure is higher than the ratio</strong>, because June's invoicing was heavy and the simple ratio flatters a book that has just had a good month. The <strong>weighted age of 37.7 days</strong> is neither of the two invoice ages — it is the average weighted by amount, (200,000 × 51 + 100,000 × 11) ÷ 300,000 — so the large old invoice dominates it, as it should. And <strong>Meera Supplies does not appear</strong> in the customer table at all, because she owes nothing; her invoice still counts in the sales figure that DSO divides by, which is exactly why a book of only-unpaid invoices gives a wrong DSO.</p>
+
+    <h2>The rules it implements</h2>
+    <p><strong>There is no statute here, and the tool does not pretend there is one.</strong> Days sales outstanding, aging buckets and the count-back method are management accounting conventions in ordinary use, not rules set by any authority in India or the Philippines. Nothing in this tool cites a section number, a form number or a rate, because none applies. What it does instead is make every convention a figure you set.</p>
+
+    <table class="breakdown">
+      <thead><tr><th>Convention</th><th>What the tool ships</th><th>Where it comes from</th></tr></thead>
+      <tbody>
+        <tr><td>Aging bands</td><td>30 / 60 / 90 days</td><td>Ordinary practice. One to six edges, any days you like.</td></tr>
+        <tr><td>DSO window</td><td>90 days</td><td>Ordinary practice — a quarter. Anything from 7 to 730 days.</td></tr>
+        <tr><td>Default credit period</td><td>30 days</td><td>Used only when an imported invoice carries no due date. Set it to your own terms.</td></tr>
+        <tr><td>Trend look-back</td><td>6 month-ends</td><td>Ordinary practice. Up to 36.</td></tr>
+        <tr><td>Overdue from</td><td>the day after the due date</td><td>An invoice is payable through the whole of its due date.</td></tr>
+        <tr><td>Count-back method</td><td>whole months, last one pro-rated</td><td>The usual exhaustion method. Not configurable — it is the method, not a setting.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="note">
+      <p><strong>If a lender, a buyer or an auditor has told you to report receivables on a particular basis, use their bands and their window — check their current rules and set them here.</strong> The arithmetic follows whatever you set.</p>
+    </div>
+
+    <h2>Money is exact</h2>
+    <p>Every amount in this tool is an <strong>integer number of paise or centavos</strong> from the moment it is read to the moment it is printed. A rupee amount is never a binary floating-point number, not in the import, not in the arithmetic, not in the data file, not in the web interface. The import reads <code>1,23,456.78</code> as the digits they are; the ratios go through exact integer arithmetic with half-up rounding, widened where a product of a balance and a day count could overflow; the interface splits the integer back into rupees and paise for display and groups it the way the currency is read — <code>1,23,456.78</code> for rupees, <code>123,456.78</code> for pesos.</p>
+    <p>DSO and the weighted ages are ratios rather than amounts, and they are held in tenths of a day — <code>675</code> is 67.5 days — so they too are exact integers rather than rounded decimals.</p>
+
+    <h2>Importing from your spreadsheet</h2>
+    <p>One CSV. The headings are read as your sheet already writes them: <code>Invoice No</code>, <code>Bill No</code>, <code>Voucher No</code>, <code>Customer</code>, <code>Party</code>, <code>Buyer</code>, <code>Invoice Date</code>, <code>Bill Date</code>, <code>Due Date</code>, <code>Amount</code>, <code>Invoice Value</code>, <code>Received</code>, <code>Paid</code>, <code>Balance</code>, <code>Outstanding</code> and several other common spellings, in any column order. Give either what has been received or the balance left and the other is worked out from the invoice amount.</p>
+    <p>Amounts are read the way ledgers actually write them: <code>₹ 1,23,456.78</code>, <code>PHP 1,234.5</code>, <code>1,234.00 Dr</code>. A credit balance, a bracketed negative or a minus sign is <em>refused</em> rather than guessed at, because each of them means the cell is not a plain invoice amount.</p>
+    <p>Dates are read as <code>2026-04-01</code>, <code>1-Apr-2026</code>, <code>1 April 2026</code> and <code>01/04/2026</code>. The last one is genuinely ambiguous — India writes the day first, the Philippines usually the month — so <strong>you say which</strong> at import time rather than the tool guessing.</p>
+    <p>Re-importing the same sheet next week does the right thing. When an invoice's received total has gone <em>up</em>, the increase is recorded as a new payment, dated as the sheet says or as today when it does not, and the earlier payments keep their dates — which is what lets the trend show when the money actually came. A row that cannot be read is reported by line number and skipped; it never stops the rest of the file, and in <em>replace</em> mode a file with nothing usable in it leaves your book exactly as it was.</p>
+
+    <h2>Install &amp; run</h2>
+    <p>One binary, nothing outside the Go standard library. With Go 1.25 or later:</p>
+    <pre># build it once, then run the binary anywhere
+go build -o dso-receivables-aging-tracker .
+./dso-receivables-aging-tracker
+
+# or run it straight from the source directory
+go run .
+
+# choose a different port or data file
+./dso-receivables-aging-tracker -addr 127.0.0.1:8217 -data ~/receivables.json
+
+# run the tests
+go test ./...</pre>
+    <p>Then open <code>http://127.0.0.1:8080/</code>. It binds to the loopback address, so it is not reachable from your network unless you deliberately change <code>-addr</code>. Under <strong>Data &amp; settings</strong> there is a sample book of invented invoices you can download and import to see the whole thing working before any real figures go in.</p>
+
+    <h2>What it stores</h2>
+    <p>One JSON file, at the path given by <code>-data</code>, printed when the tool starts and shown in the interface. It holds your invoices, the payments against them and your settings, and nothing else. It is written with owner-only permissions and written atomically — to a temporary file in the same directory, then renamed into place — so an interrupted write cannot corrupt what you already had. Back it up by copying that one file.</p>
+    <p>Your customer list and what each of them owes is among the most sensitive data a small business has, so: the interface is embedded in the binary, the tool binds to loopback, it refuses a request that reached it under any name but this machine's own, it refuses a write that did not come from its own page, and it makes <strong>no outbound network call of any kind</strong> — no account, no telemetry, no analytics, no update check, no third-party script or font, and no connection to any accounting system, bank or portal.</p>
+
+    <h2>Features</h2>
+    <div class="featgrid">
+      <div class="feat">
+        <h3>DSO, two ways</h3>
+        <p>The simple ratio and the month-by-month count-back, each shown with every piece of its sum so the figure can be checked by hand — or argued with.</p>
+      </div>
+      <div class="feat">
+        <h3>The part you did not choose</h3>
+        <p>Best-possible DSO against actual DSO, so the days your own credit terms cost you are separated from the days late payment costs you.</p>
+      </div>
+      <div class="feat">
+        <h3>Aging bands you set</h3>
+        <p>30/60/90 to start, one to six edges of your own after that. Every figure, table and export follows the bands you chose.</p>
+      </div>
+      <div class="feat">
+        <h3>Worst offenders, weighted</h3>
+        <p>Ranked by overdue amount with a running share down the list, and the average age of each customer's overdue money weighted by size rather than by invoice count.</p>
+      </div>
+      <div class="feat">
+        <h3>The paying habit</h3>
+        <p>Over invoices already settled, how many days after the due date the money came. Negative for a customer who pays early. It separates the slow from the stuck.</p>
+      </div>
+      <div class="feat">
+        <h3>The collections export</h3>
+        <p>Every overdue invoice as a CSV, in the order to work the phone in: worst customer first, oldest invoice first, with the contact and the balance.</p>
+      </div>
+      <div class="feat">
+        <h3>Any date, backwards</h3>
+        <p>Every figure can be asked for a past date — what did the book look like at the end of last quarter — from the same invoices and payment dates.</p>
+      </div>
+      <div class="feat">
+        <h3>Part payments</h3>
+        <p>Record each receipt as it arrives. The age of what is left stays right, and the trend shows when the money actually came rather than when it was supposed to.</p>
+      </div>
+      <div class="feat">
+        <h3>Exact paise and centavos</h3>
+        <p>Integer minor units throughout, Indian or Philippine grouping on output, and ratios held in tenths of a day. No currency arithmetic touches a float.</p>
+      </div>
+    </div>
+
+    <h2>Where it refuses to guess</h2>
+    <details class="assumptions">
+      <summary>What the tool will not invent, and why</summary>
+      <p><strong>DSO when nothing was invoiced in the window.</strong> There is no sales figure to divide by. The tool says the figure cannot be worked out rather than showing a nought or a number from somewhere else.</p>
+      <p><strong>A sales figure you did not give it.</strong> If you import only the invoices still unpaid — which is what most "outstanding" reports export — your sales are understated and DSO reads far too high. The tool detects the case where nothing in the book has ever been settled, and says so on the page rather than letting you read the figure as true. Import the settled invoices for the period as well.</p>
+      <p><strong>A payment date it was not given.</strong> An undated payment is treated as received on its invoice's due date, so today's balances stay right; but the tool states in a note how many such payments there are, because the trend and any past-date figure are approximate while they are there.</p>
+      <p><strong>A period before your first invoice.</strong> Month-ends earlier than the oldest invoice are left out of the trend rather than shown as a row of noughts, which would read as a clean record. And if the book starts <em>inside</em> the DSO window, the tool says so, because sales are understated for exactly that reason.</p>
+      <p><strong>A negative amount, a credit note or an advance.</strong> Refused at the door with the reason, never read as a plain invoice. This tool tracks what customers owe you; it is not a ledger and does not try to be one.</p>
+      <p><strong>Which way round an ambiguous date is.</strong> <code>04/05/2026</code> cannot be settled by anything in the file. You say, per import.</p>
+    </details>
+
+    <div class="note">
+      <p><strong>This is a management view, not a statement of account.</strong> It knows only what you typed in or imported: an invoice you did not add cannot appear, a payment you did not record keeps ageing, and a date typed wrongly stays wrong. Reconcile against your own books before you send anybody a figure.</p>
+      <p>It does no tax working of any kind — no GST, no VAT, no withholding — tracks no credit notes, advances or foreign currency, charges no interest on late payment, writes no dunning letters and posts to nobody's accounts.</p>
+    </div>
+
+    <h2>Part of Open MSME</h2>
+    <p>Free, open-source tools for micro and small businesses in India and the Philippines. Each one is a single small program that does one job properly, runs on your own machine, and keeps your data there.</p>
+    <pre>All the tools
+  https://sreenivas-sadhu-prabhakara.github.io/openmsme/</pre>
+
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>

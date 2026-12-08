@@ -1,0 +1,19 @@
+# the built binary
+/dso-receivables-aging-tracker
+/dso-receivables-aging-tracker.exe
+
+# the book — these are somebody's customers and what they owe, never commit them
+*-data.json
+*-data.json.tmp-*
+overdue-list*.csv
+
+# local test runs
+.tmp/
+node_modules/
+
+# editor and OS litter
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/

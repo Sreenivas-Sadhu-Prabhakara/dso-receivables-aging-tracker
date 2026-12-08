@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>DSO &amp; Receivables Aging Tracker · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Receivables &amp; DSO <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your book is stored"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Finance &amp; working capital · India and the Philippines</p>
+    <h1>Which customers are strangling your cash</h1>
+    <p class="lede">Put your invoices in once. This works out days sales outstanding, ages every unpaid balance into buckets, ranks the customers holding most of the overdue money, shows whether it is getting better or worse, and hands you the collections call list as a spreadsheet.</p>
+    <div class="who">
+      <span class="pill">Owner-operators and bookkeepers</span>
+      <span class="pill reg">Amounts in exact paise / centavos</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <div class="asofline">
+    <div class="field">
+      <label for="asof">As of <span class="hint">leave at today, or look back at any past date</span></label>
+      <div class="inp"><input type="date" id="asof"></div>
+    </div>
+    <div class="field">
+      <label for="asof-reset">&nbsp;</label>
+      <button class="btn ghost" type="button" id="asof-reset">Back to today</button>
+    </div>
+  </div>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="cash" aria-pressed="true">Where the cash is</button>
+    <button type="button" data-tab="customers" aria-pressed="false">Worst offenders</button>
+    <button type="button" data-tab="collect" aria-pressed="false">Collections list</button>
+    <button type="button" data-tab="trend" aria-pressed="false">Trend</button>
+    <button type="button" data-tab="dso" aria-pressed="false">How DSO was worked out</button>
+    <button type="button" data-tab="book" aria-pressed="false">Invoices</button>
+    <button type="button" data-tab="data" aria-pressed="false">Data &amp; settings</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── where the cash is ───────── -->
+  <section class="card panel" id="panel-cash">
+    <h2>Days sales outstanding, and the age of what you are owed</h2>
+    <div id="dso-primary"></div>
+    <div class="counts" id="cash-counts"></div>
+
+    <h3 class="sub">Aging schedule</h3>
+    <div class="tablewrap">
+      <table class="breakdown board" id="aging-table">
+        <thead>
+          <tr><th>Band</th><th class="num">Invoices</th><th class="num">Amount</th><th class="num">Share</th><th>&nbsp;</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="aging-empty" hidden>Nothing outstanding on this date. Import a sheet of invoices under <strong>Data &amp; settings</strong>, or add one under <strong>Invoices</strong>.</p>
+    <p class="note">An invoice is payable through the whole of its due date, so the due date itself counts as nought days overdue and sits in <em>not yet due</em>. Change the bucket edges under Data &amp; settings; nothing here is fixed by any rule.</p>
+    <div id="cash-notes"></div>
+  </section>
+
+  <!-- ───────── worst offenders ───────── -->
+  <section class="card panel" id="panel-customers" hidden>
+    <h2>Customers holding your money, worst first</h2>
+    <p class="hint">Ranked by overdue amount. <strong>Weighted age</strong> is the average age of that customer's overdue money, each balance weighted by its size, so one old small bill does not outrank a large recent one. <strong>Pays in</strong> is the habit: over their invoices already settled, how many days after the due date the money actually came — negative means they pay early.</p>
+    <div class="tablewrap">
+      <table class="breakdown board" id="cust-table">
+        <thead><tr></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="cust-empty" hidden>No customer owes anything on this date.</p>
+    <div id="concentration"></div>
+  </section>
+
+  <!-- ───────── collections list ───────── -->
+  <section class="card panel" id="panel-collect" hidden>
+    <h2>The call list</h2>
+    <p class="hint">Every overdue invoice, grouped by customer in worst-offender order and each customer's oldest invoice first — the order to work the phone in. Download it and it is a spreadsheet you can hand to whoever is chasing.</p>
+    <div class="btnrow">
+      <a class="btn primary" id="overdue-export" href="api/overdue.csv">Download the overdue list</a>
+      <button class="btn ghost" type="button" id="collect-print">Print it</button>
+    </div>
+    <div class="tablewrap">
+      <table class="breakdown board" id="collect-table">
+        <thead>
+          <tr><th>Customer</th><th>Invoice</th><th>Raised</th><th>Due</th><th class="num">Days</th><th>Band</th><th class="num">Invoiced</th><th class="num">Received</th><th class="num">Still owed</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="collect-empty" hidden>Nothing is overdue on this date.</p>
+  </section>
+
+  <!-- ───────── trend ───────── -->
+  <section class="card panel" id="panel-trend" hidden>
+    <h2>Is it getting better or worse?</h2>
+    <p class="hint">The book as it stood at each of the last month-ends, worked from the same invoices and payment dates as today's figures. It is therefore only as good as the payment dates you have recorded.</p>
+    <div id="trend-change"></div>
+    <div class="tablewrap">
+      <table class="breakdown board" id="trend-table">
+        <thead>
+          <tr><th>On</th><th class="num">Outstanding</th><th class="num">Overdue</th><th class="num">Overdue share</th><th class="num">DSO</th><th>&nbsp;</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="trend-empty" hidden>There is nothing to compare yet — the book needs invoices spanning more than one month-end.</p>
+  </section>
+
+  <!-- ───────── dso workings ───────── -->
+  <section class="card panel" id="panel-dso" hidden>
+    <h2>How the DSO figure was worked out</h2>
+    <p class="hint">Two methods, both shown with their pieces so you can check them by hand. Neither is a standard anybody sets: they are the two conventions in ordinary use, and the window is yours to change.</p>
+    <h3 class="sub">The simple ratio</h3>
+    <div class="tablewrap">
+      <table class="breakdown" id="dso-simple"><tbody></tbody></table>
+    </div>
+    <h3 class="sub">The count-back, month by month</h3>
+    <p class="hint">Walk back from the date asked about, taking each month's sales off what is owed until it runs out, and count the days walked. It is not thrown by one busy or one quiet month the way the ratio is.</p>
+    <div class="tablewrap">
+      <table class="breakdown board" id="dso-countback">
+        <thead>
+          <tr><th>Month</th><th class="num">Days</th><th class="num">Sales in month</th><th class="num">Days counted</th><th class="num">Still unexplained</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="note">DSO cannot be worked out at all when nothing was invoiced inside the window — there is no sales figure to divide by, and this tool shows no number rather than inventing one. If you imported only the invoices still unpaid, your sales are understated and DSO will read far too high: import the settled invoices for the period as well.</p>
+  </section>
+
+  <!-- ───────── invoices ───────── -->
+  <section class="card panel" id="panel-book" hidden>
+    <h2>Add or edit an invoice</h2>
+    <form id="inv-form" autocomplete="off">
+      <div class="row2">
+        <div class="field">
+          <label for="i-number">Invoice number</label>
+          <div class="inp"><input type="text" id="i-number" required maxlength="60" placeholder="INV-2026-0141"></div>
+        </div>
+        <div class="field">
+          <label for="i-customer">Customer</label>
+          <div class="inp"><input type="text" id="i-customer" required maxlength="120" placeholder="Deccan Auto Components"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="i-contact">Who to call <span class="hint">optional — the name or desk you chase</span></label>
+        <div class="inp"><input type="text" id="i-contact" maxlength="120" placeholder="Accounts desk"></div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="i-issued">Invoice date</label>
+          <div class="inp"><input type="date" id="i-issued" required></div>
+        </div>
+        <div class="field">
+          <label for="i-due">Due date <span class="hint">leave empty for your default credit period</span></label>
+          <div class="inp"><input type="date" id="i-due"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="i-amount">Amount <span class="hint">as you would write it: 1,23,456.78</span></label>
+        <div class="inp has-pre"><span class="pre" id="i-amount-pre">₹</span><input type="text" id="i-amount" required inputmode="decimal" placeholder="125000.00"></div>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save this invoice</button>
+        <button class="btn ghost" type="reset">Clear the form</button>
+      </div>
+      <p class="note">Saving a number already in the book updates that invoice and keeps the payments recorded against it. Amounts are held as whole paise or centavos, never as a decimal fraction of a currency unit, so no total here drifts by a rounding.</p>
+    </form>
+
+    <h3 class="sub">Record money received</h3>
+    <form id="pay-form" autocomplete="off">
+      <div class="row3">
+        <div class="field">
+          <label for="p-number">Against invoice</label>
+          <div class="inp"><input type="text" id="p-number" required maxlength="60" placeholder="INV-2026-0141"></div>
+        </div>
+        <div class="field">
+          <label for="p-on">Received on</label>
+          <div class="inp"><input type="date" id="p-on" required></div>
+        </div>
+        <div class="field">
+          <label for="p-amount">Amount</label>
+          <div class="inp"><input type="text" id="p-amount" required inputmode="decimal" placeholder="50000.00"></div>
+        </div>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Record it</button>
+      </div>
+      <p class="note">Part payments are fine — record each one as it arrives and the age of what is left stays right. A payment cannot be dated in the future, and the total received cannot pass the invoice amount: advances and credit notes are not tracked here.</p>
+    </form>
+
+    <h3 class="sub">The book</h3>
+    <div class="counts" id="book-counts"></div>
+    <div class="tablewrap">
+      <table class="breakdown board" id="book-table">
+        <thead>
+          <tr><th>Status</th><th>Invoice</th><th>Customer</th><th>Raised</th><th>Due</th><th class="num">Amount</th><th class="num">Received</th><th class="num">Balance</th><th>&nbsp;</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="book-empty" hidden>The book is empty. Import a sheet under <strong>Data &amp; settings</strong> — or download the sample book there and import that to try the tool.</p>
+  </section>
+
+  <!-- ───────── data and settings ───────── -->
+  <section class="card panel" id="panel-data" hidden>
+    <h2>Data and settings</h2>
+
+    <h3 class="sub">Import your invoices</h3>
+    <p class="hint">One CSV. The headings are read as your sheet writes them — <code>Invoice No</code>, <code>Bill No</code>, <code>Customer</code>, <code>Party</code>, <code>Invoice Date</code>, <code>Due Date</code>, <code>Amount</code>, <code>Received</code>, <code>Balance</code> and several other common spellings all work, in any column order. Give either the amount received or the balance left and the other is worked out.</p>
+    <div class="row2">
+      <div class="field">
+        <label for="import-order">Dates written with numbers only, like 04/05/2026, are <span class="hint">nothing in the file itself can settle this</span></label>
+        <select id="import-order">
+          <option value="dmy">day first — 4 May (India, and most Indian software)</option>
+          <option value="mdy">month first — 5 April (common in the Philippines)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="import-mode">How to import</label>
+        <select id="import-mode">
+          <option value="merge">Merge into the book — a higher received total is recorded as a new payment</option>
+          <option value="replace">Replace every invoice in the book</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label for="import-file">The file</label>
+      <input type="file" id="import-file" accept=".csv,text/csv">
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="import-run">Import</button>
+      <a class="btn ghost" id="sample-link" href="api/sample.csv">Download a sample book to try</a>
+    </div>
+    <div id="import-report"></div>
+    <p class="note">A row that cannot be read is reported by line number and skipped; it never stops the rest of the file. In <em>replace</em> mode a file with nothing usable in it leaves your book exactly as it was.</p>
+
+    <h3 class="sub">Your conventions</h3>
+    <p class="hint">None of these is set by any rule. They are the ordinary conventions, and every one of them is yours to change — the arithmetic follows whatever you set. <strong>Check current rules</strong> if your lender, buyer or auditor has told you to report on a particular basis.</p>
+    <div class="row2">
+      <div class="field">
+        <label for="s-currency">Currency <span class="hint">one book, one currency</span></label>
+        <select id="s-currency">
+          <option value="INR">Indian rupees — ₹, grouped 1,23,456.78</option>
+          <option value="PHP">Philippine pesos — ₱, grouped 123,456.78</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="s-buckets">Aging bucket edges <span class="hint">last day of each band, ascending</span></label>
+        <div class="inp"><input type="text" id="s-buckets" placeholder="30, 60, 90"></div>
+      </div>
+    </div>
+    <div class="row3">
+      <div class="field">
+        <label for="s-window">DSO window</label>
+        <div class="inp has-suf"><input type="number" id="s-window" min="7" max="730" step="1"><span class="suf">days</span></div>
+      </div>
+      <div class="field">
+        <label for="s-terms">Default credit period <span class="hint">for an invoice with no due date</span></label>
+        <div class="inp has-suf"><input type="number" id="s-terms" min="0" max="365" step="1"><span class="suf">days</span></div>
+      </div>
+      <div class="field">
+        <label for="s-trend">Trend looks back</label>
+        <div class="inp has-suf"><input type="number" id="s-trend" min="1" max="36" step="1"><span class="suf">months</span></div>
+      </div>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="settings-save">Save these settings</button>
+      <button class="btn ghost" type="button" id="settings-reset">Back to the defaults</button>
+    </div>
+
+    <h3 class="sub">Where your data lives</h3>
+    <p class="hint">One JSON file, written atomically with owner-only permissions. Back it up by copying that file. Nothing is uploaded and this tool makes no outbound network call of any kind — no account, no telemetry, no update check, no accounting-system connection.</p>
+    <pre id="data-file-full"></pre>
+
+    <h3 class="sub">Start again</h3>
+    <p class="hint">Emptying the book cannot be undone from inside the tool. Your data file is the only copy.</p>
+    <div class="btnrow">
+      <button class="btn ghost" type="button" id="clear-book">Empty the book</button>
+    </div>
+
+    <h3 class="sub">What this tool does not do</h3>
+    <pre>It is not your ledger. It holds invoices, what has been received against each
+and the dates — nothing else. No tax, no GST or VAT working, no credit notes,
+no advances, no foreign currency, no interest on late payment, no dunning
+letters, no bank reconciliation and no posting to anybody's accounts.
+
+It knows only what you typed in or imported. An invoice you did not add
+cannot appear, a payment you did not record keeps ageing, and a date typed
+wrongly stays wrong. The figures are a management view, not a statement of
+account to send a customer.</pre>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>No network access. No accounts. Your book stays on this machine.</span>
+  </div>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
